@@ -188,8 +188,8 @@ class ADPCMSoundDecoder {
         let sample;
         let code;
         let delta;
-        let index = 0;
-        let lastByte = -1; // -1 indicates that there is no saved lastByte
+        let index;
+        let lastByte;
 
         // Bail and return no samples if we have no data
         if (!compressedData) return;

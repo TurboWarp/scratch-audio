@@ -5,11 +5,10 @@
   "main": "dist.js",
   "browser": "./src/index.js",
   "scripts": {
-    "prepublishOnly": "npm run build",
     "test": "npm run lint && npm run tap && npm run build",
     "build": "webpack --bail",
     "watch": "webpack --watch",
-    "lint": "eslint .",
+    "lint": "eslint",
     "tap": "tap test/effects/*.js test/*.js"
   },
   "repository": {
@@ -32,13 +31,12 @@
     "@turbowarp/startaudiocontext": "^1.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "babel-core": "6.26.3",
-    "babel-eslint": "10.1.0",
     "babel-loader": "7.1.5",
     "babel-preset-env": "1.7.0",
-    "eslint": "8.0.1",
-    "eslint-config-scratch": "9.0.3",
-    "json": "9.0.6",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
     "tap": "^16.3.10",
     "web-audio-test-api": "0.5.2",
     "webpack": "4.47.0",
