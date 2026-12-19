@@ -4,6 +4,3 @@
 # NPM
 /node_modules
 npm-*
-
-/dist.js
-/dist.js.map
