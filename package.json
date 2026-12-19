@@ -5,11 +5,11 @@
   "main": "dist.js",
   "browser": "./src/index.js",
   "scripts": {
-    "test": "npm run lint && npm run tap && npm run webpack",
+    "test": "npm run lint && npm run test:unit && npm run webpack",
     "webpack": "webpack --bail",
     "watch": "webpack --watch",
     "lint": "eslint",
-    "tap": "tap test/effects/*.js test/*.js"
+    "test:unit": "node --test \"test/**/*.test.js\""
   },
   "repository": {
     "type": "git",
@@ -20,12 +20,6 @@
     "url": "https://github.com/TurboWarp/scratch-audio/issues"
   },
   "homepage": "https://github.com/TurboWarp/scratch-audio#readme",
-  "tap": {
-    "branches": 0,
-    "functions": 0,
-    "lines": 0,
-    "statements": 0
-  },
   "dependencies": {
     "@turbowarp/nanolog": "^0.2.0",
     "@turbowarp/startaudiocontext": "^1.0.0",
@@ -38,7 +32,6 @@
     "babel-preset-env": "1.7.0",
     "eslint": "10.17.0",
     "globals": "17.15.0",
-    "tap": "^16.3.10",
     "web-audio-test-api": "0.5.2",
     "webpack": "4.47.0",
     "webpack-cli": "3.3.12"

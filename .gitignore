@@ -5,9 +5,5 @@
 /node_modules
 npm-*
 
-# Testing
-/.nyc_output
-/coverage
-
 /dist.js
 /dist.js.map

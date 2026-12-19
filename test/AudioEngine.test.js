@@ -1,13 +1,13 @@
-const tap = require('tap');
-const AudioEngine = require('../src/AudioEngine');
-
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
 const {AudioContext} = require('web-audio-test-api');
 
-tap.test('AudioEngine', t => {
+const AudioEngine = require('../src/AudioEngine');
+
+test('AudioEngine', () => {
     const audioEngine = new AudioEngine(new AudioContext());
 
-    t.plan(1);
-    t.deepEqual(audioEngine.inputNode.toJSON(), {
+    assert.deepEqual(audioEngine.inputNode.toJSON(), {
         gain: {
             inputs: [],
             value: 1

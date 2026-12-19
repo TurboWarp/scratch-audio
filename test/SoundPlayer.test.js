@@ -1,11 +1,10 @@
-const tap = require('tap');
+const {describe, test, beforeEach, afterEach} = require('node:test');
+const assert = require('node:assert/strict');
 const {AudioContext} = require('web-audio-test-api');
 
 const AudioEngine = require('../src/AudioEngine');
 
-
-tap.test('SoundPlayer', suite => {
-
+describe('SoundPlayer', () => {
     let audioContext;
     let audioEngine;
     let soundPlayer;
@@ -16,7 +15,7 @@ tap.test('SoundPlayer', suite => {
         }
     };
 
-    suite.beforeEach(() => {
+    beforeEach(() => {
         audioContext = new AudioContext();
         audioEngine = new AudioEngine(audioContext);
         // sound will be 0.2 seconds long
@@ -28,7 +27,7 @@ tap.test('SoundPlayer', suite => {
         });
     });
 
-    suite.afterEach(() => {
+    afterEach(() => {
         soundPlayer.dispose();
         soundPlayer = null;
         audioEngine = null;
@@ -36,14 +35,11 @@ tap.test('SoundPlayer', suite => {
         audioContext = null;
     });
 
-    suite.plan(5);
-
-    suite.test('play initializes and creates source node', t => {
-        t.plan(3);
-        t.equal(soundPlayer.initialized, false, 'not yet initialized');
+    test('play initializes and creates source node', () => {
+        assert.equal(soundPlayer.initialized, false, 'not yet initialized');
         soundPlayer.play();
-        t.equal(soundPlayer.initialized, true, 'now is initialized');
-        t.deepEqual(soundPlayer.outputNode.toJSON(), {
+        assert.equal(soundPlayer.initialized, true, 'now is initialized');
+        assert.deepEqual(soundPlayer.outputNode.toJSON(), {
             buffer: audioContext.DECODE_AUDIO_DATA_RESULT.toJSON(),
             inputs: [],
             loop: false,
@@ -55,30 +51,25 @@ tap.test('SoundPlayer', suite => {
                 value: 1
             }
         });
-
-        t.end();
     });
 
-    suite.test('connect', t => {
-        t.plan(1);
+    test('connect', () => {
         soundPlayer.play();
         soundPlayer.connect(audioEngine);
-        t.deepEqual(help.engineInputs, [
+        assert.deepEqual(help.engineInputs, [
             soundPlayer.outputNode.toJSON()
         ], 'output node connects to input node');
-        t.end();
     });
 
-    suite.test('stop decay', t => {
-        t.plan(5);
+    test('stop decay', () => {
         soundPlayer.play();
         soundPlayer.connect(audioEngine);
         const outputNode = soundPlayer.outputNode;
 
         audioContext.$processTo(0);
         soundPlayer.stop();
-        t.equal(soundPlayer.outputNode, null, 'nullify outputNode immediately (taken sound is stopping)');
-        t.deepEqual(help.engineInputs, [{
+        assert.equal(soundPlayer.outputNode, null, 'nullify outputNode immediately (taken sound is stopping)');
+        assert.deepEqual(help.engineInputs, [{
             name: 'GainNode',
             gain: {
                 value: 1,
@@ -88,10 +79,10 @@ tap.test('SoundPlayer', suite => {
         }], 'output node connects to gain node to input node');
 
         audioContext.$processTo(audioEngine.DECAY_DURATION / 2);
-        t.equal(outputNode.$state, 'PLAYING');
+        assert.equal(outputNode.$state, 'PLAYING');
 
         audioContext.$processTo(audioEngine.DECAY_DURATION + 0.001);
-        t.deepEqual(help.engineInputs, [{
+        assert.deepEqual(help.engineInputs, [{
             name: 'GainNode',
             gain: {
                 value: 0,
@@ -100,17 +91,14 @@ tap.test('SoundPlayer', suite => {
             inputs: [outputNode.toJSON()]
         }], 'output node connects to gain node to input node decayed');
 
-        t.equal(outputNode.$state, 'FINISHED');
-
-        t.end();
+        assert.equal(outputNode.$state, 'FINISHED');
     });
 
-    suite.test('play while playing debounces', t => {
-        t.plan(7);
+    test('play while playing debounces', () => {
         const log = [];
         soundPlayer.connect(audioEngine);
         soundPlayer.play();
-        t.equal(soundPlayer.isStarting, true, 'player.isStarting');
+        assert.equal(soundPlayer.isStarting, true, 'player.isStarting');
         const originalNode = soundPlayer.outputNode;
         // the second play should still "finish" this play
         soundPlayer.finished().then(() => log.push('finished first'));
@@ -119,33 +107,28 @@ tap.test('SoundPlayer', suite => {
         soundPlayer.play();
         soundPlayer.finished().then(() => log.push('finished third'));
         soundPlayer.play();
-        t.equal(originalNode, soundPlayer.outputNode, 'same output node');
-        t.equal(soundPlayer.outputNode.$state, 'PLAYING');
+        assert.equal(originalNode, soundPlayer.outputNode, 'same output node');
+        assert.equal(soundPlayer.outputNode.$state, 'PLAYING');
         return Promise.resolve().then(() => {
-            t.deepEqual(log, ['finished first', 'finished second', 'finished third'], 'finished in order');
+            assert.deepEqual(log, ['finished first', 'finished second', 'finished third'], 'finished in order');
 
             // fast forward to one ms before decay time
             audioContext.$processTo(audioEngine.DECAY_DURATION - 0.001);
             soundPlayer.play();
 
-            t.equal(originalNode, soundPlayer.outputNode, 'same output node');
-
+            assert.equal(originalNode, soundPlayer.outputNode, 'same output node');
 
             // now at DECAY_DURATION, we should meet a new player as the old one is taken/stopped
             audioContext.$processTo(audioEngine.DECAY_DURATION);
 
-            t.equal(soundPlayer.isStarting, false, 'player.isStarting now false');
+            assert.equal(soundPlayer.isStarting, false, 'player.isStarting now false');
 
             soundPlayer.play();
-            t.notEqual(originalNode, soundPlayer.outputNode, 'New output node');
-
-            t.end();
+            assert.notEqual(originalNode, soundPlayer.outputNode, 'New output node');
         });
-
     });
 
-    suite.test('play while playing', t => {
-        t.plan(15);
+    test('play while playing', () => {
         const log = [];
         soundPlayer.play();
         soundPlayer.finished().then(() => log.push('play 1 finished'));
@@ -157,8 +140,7 @@ tap.test('SoundPlayer', suite => {
 
         return Promise.resolve()
             .then(() => {
-
-                t.equal(soundPlayer.outputNode.$state, 'PLAYING');
+                assert.equal(soundPlayer.outputNode.$state, 'PLAYING');
 
                 soundPlayer.play();
                 soundPlayer.finished().then(() => log.push('play 2 finished'));
@@ -167,41 +149,35 @@ tap.test('SoundPlayer', suite => {
                 return Promise.resolve();
             })
             .then(() => {
+                assert.equal(log[0], 'play 1 finished');
+                assert.notEqual(soundPlayer.outputNode, firstPlayNode, 'created new player node');
 
-                t.equal(log[0], 'play 1 finished');
-                t.notEqual(soundPlayer.outputNode, firstPlayNode, 'created new player node');
-
-                t.equal(help.engineInputs.length, 2, 'there should be 2 players connected');
-                t.equal(firstPlayNode.$state, 'PLAYING');
-                t.equal(soundPlayer.outputNode.$state, 'PLAYING');
-                t.equal(help.engineInputs[0].gain.value, 1, 'old sound connectect to gain node with volume 1');
+                assert.equal(help.engineInputs.length, 2, 'there should be 2 players connected');
+                assert.equal(firstPlayNode.$state, 'PLAYING');
+                assert.equal(soundPlayer.outputNode.$state, 'PLAYING');
+                assert.equal(help.engineInputs[0].gain.value, 1, 'old sound connectect to gain node with volume 1');
 
                 const {currentTime} = audioContext;
                 audioContext.$processTo(currentTime + audioEngine.DECAY_WAIT + 0.001);
-                t.notEqual(help.engineInputs[0].gain.value, 1,
+                assert.notEqual(help.engineInputs[0].gain.value, 1,
                     'old sound connected to gain node which will fade');
 
                 audioContext.$processTo(currentTime + audioEngine.DECAY_WAIT + audioEngine.DECAY_DURATION + 0.001);
-                t.equal(soundPlayer.outputNode.$state, 'PLAYING');
-                t.equal(firstPlayNode.$state, 'FINISHED');
+                assert.equal(soundPlayer.outputNode.$state, 'PLAYING');
+                assert.equal(firstPlayNode.$state, 'FINISHED');
 
-                t.equal(help.engineInputs[0].gain.value, 0, 'faded old sound to 0');
+                assert.equal(help.engineInputs[0].gain.value, 0, 'faded old sound to 0');
 
-                t.equal(log.length, 1);
+                assert.equal(log.length, 1);
                 audioContext.$processTo(currentTime + audioEngine.DECAY_WAIT + audioEngine.DECAY_DURATION + 0.3);
 
                 // wait for a micro-task loop to fire our previous events
                 return Promise.resolve();
             })
             .then(() => {
-
-                t.equal(log[1], 'play 2 finished');
-                t.equal(help.engineInputs.length, 1, 'old sound disconneted itself after done');
-                t.equal(log.length, 2);
-
-                t.end();
+                assert.equal(log[1], 'play 2 finished');
+                assert.equal(help.engineInputs.length, 1, 'old sound disconneted itself after done');
+                assert.equal(log.length, 2);
             });
     });
-
-    suite.end();
 });
